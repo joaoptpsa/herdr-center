@@ -718,9 +718,16 @@ def run_action(
     environ: Mapping[str, str] | None = None,
     *,
     dry_run: bool = False,
+    width_override: int | None = None,
 ) -> ActionOutcome:
     """Execute one user-invoked centering action under the session lock."""
     env = os.environ if environ is None else environ
+    if width_override is not None and width_override < MIN_WIDTH:
+        raise ValueError(f"width must be at least {MIN_WIDTH}, got {width_override}")
+    effective_config = (
+        replace(config, width=width_override) if width_override is not None else config
+    )
+
     with store.locked():
         state = store.load()
         live_panes = _list_panes(client)
@@ -728,22 +735,32 @@ def run_action(
         pane_id, tab_id, workspace_id = _resolve_active_context(client, state, live_panes, env)
 
         if dry_run:
-            return _preview_action(action, state, live_panes, pane_id, tab_id, config)
+            return _preview_action(
+                action,
+                state,
+                live_panes,
+                pane_id,
+                tab_id,
+                effective_config,
+                width_override=width_override,
+            )
 
         if action == "toggle":
             outcome = _action_toggle(
-                client, state, live_panes, pane_id, tab_id, workspace_id, config
+                client, state, live_panes, pane_id, tab_id, workspace_id, effective_config
             )
         elif action == "off":
             outcome = _action_off(client, state, tab_id)
         elif action == "fit":
-            outcome = _action_fit(client, state, tab_id)
+            outcome = _action_fit(client, state, tab_id, width_override=width_override)
         elif action == "wider":
-            outcome = _action_adjust_width(client, state, tab_id, config.step, "wider")
+            outcome = _action_adjust_width(client, state, tab_id, effective_config.step, "wider")
         elif action == "narrower":
-            outcome = _action_adjust_width(client, state, tab_id, -config.step, "narrower")
+            outcome = _action_adjust_width(
+                client, state, tab_id, -effective_config.step, "narrower"
+            )
         elif action == "reset":
-            outcome = _action_reset(client, state, tab_id, config.width)
+            outcome = _action_reset(client, state, tab_id, effective_config.width)
         else:
             raise ValueError(f"unknown action: {action}")
 
@@ -759,6 +776,8 @@ def _preview_action(
     pane_id: str,
     tab_id: str,
     config: Config,
+    *,
+    width_override: int | None = None,
 ) -> ActionOutcome:
     tab_panes = [pane for pane in live_panes if pane.get("tab_id") == tab_id]
     centered = tab_id in state.tabs
@@ -781,6 +800,12 @@ def _preview_action(
             action=action,
             changed=False,
             detail=f"would center {pane_id} in tab {tab_id} to {config.width}",
+        )
+    if action == "fit" and width_override is not None:
+        return ActionOutcome(
+            action=action,
+            changed=False,
+            detail=f"would fit tab {tab_id} to {width_override} (centered={centered})",
         )
     return ActionOutcome(
         action=action,
@@ -855,10 +880,26 @@ def _action_off(client: HerdrClient, state: SessionState, tab_id: str) -> Action
     return ActionOutcome(action="off", changed=False, detail=f"tab {tab_id} is not centered")
 
 
-def _action_fit(client: HerdrClient, state: SessionState, tab_id: str) -> ActionOutcome:
+def _action_fit(
+    client: HerdrClient,
+    state: SessionState,
+    tab_id: str,
+    *,
+    width_override: int | None = None,
+) -> ActionOutcome:
     entry = state.tabs.get(tab_id)
     if entry is None:
         return ActionOutcome(action="fit", changed=False, detail=f"tab {tab_id} is not centered")
+    if width_override is not None:
+        updated = replace(entry, target_width=width_override)
+        state.tabs[tab_id] = updated
+        fitted, detail = _fit_entry(client, state, updated)
+        changed = fitted or width_override != entry.target_width
+        return ActionOutcome(
+            action="fit",
+            changed=changed,
+            detail=f"width={width_override}; {detail}",
+        )
     changed, detail = _fit_entry(client, state, entry)
     return ActionOutcome(action="fit", changed=changed, detail=detail)
 

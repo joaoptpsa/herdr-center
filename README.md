@@ -46,7 +46,7 @@ herdr server reload-config
 Copy [config.example.toml](config.example.toml) to `~/.config/herdr-center/config.toml`:
 
 ```toml
-width = 120
+width = 132
 default = false
 multi_pane_mode = "isolate"
 step = 10
@@ -56,10 +56,17 @@ Every option can also be overridden by an environment variable:
 
 | Setting | Env Variable | Default | Description |
 | --- | --- | --- | --- |
-| `width` | `HERDR_CENTER_WIDTH` | `120` | Target centered pane width in columns (minimum `20`) |
+| `width` | `HERDR_CENTER_WIDTH` | `132` | Target centered pane width in columns (minimum `20`) |
 | `default` | `HERDR_CENTER_DEFAULT` | `false` | Automatically center new single-pane tabs |
 | `multi_pane_mode` | `HERDR_CENTER_MULTI_PANE_MODE` | `"isolate"` | `"isolate"` moves the active pane into a temporary centered tab and restores it on toggle-off; `"lone_only"` skips multi-pane tabs |
 | `step` | `HERDR_CENTER_STEP` | `10` | Column increment used by `wider` and `narrower` |
+
+For one-off width overrides when invoking `center.py` directly, pass `--width <cols>` to `toggle`, `fit`, or `reset`:
+
+```bash
+python3 center.py action toggle --width 100
+python3 center.py action fit --width 140
+```
 
 ## Behavior
 

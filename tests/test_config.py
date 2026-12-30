@@ -11,7 +11,7 @@ from herdr_center.config import Config, ConfigError, config_path, load_config
 
 def test_defaults_when_file_missing(tmp_path: Path) -> None:
     cfg = load_config(environ={}, path=tmp_path / "missing.toml")
-    assert cfg == Config(width=120, default=False, multi_pane_mode="isolate", step=10)
+    assert cfg == Config(width=132, default=False, multi_pane_mode="isolate", step=10)
 
 
 def test_load_from_toml(tmp_path: Path) -> None:

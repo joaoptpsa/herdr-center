@@ -11,7 +11,7 @@ from typing import Literal
 
 MultiPaneMode = Literal["isolate", "lone_only"]
 
-DEFAULT_WIDTH = 120
+DEFAULT_WIDTH = 132
 MIN_WIDTH = 20
 DEFAULT_STEP = 10
 DEFAULT_MULTI_PANE_MODE: MultiPaneMode = "isolate"

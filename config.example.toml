@@ -1,5 +1,5 @@
 # Target width in columns for the centered pane.
-width = 120
+width = 132
 
 # Automatically center new tabs that start with a single pane.
 default = false

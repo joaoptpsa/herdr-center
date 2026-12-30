@@ -354,6 +354,57 @@ def test_cli_dry_run_and_actions(tmp_path: Path) -> None:
         assert cli_main(["action", "toggle"], environ=bad_env) == 1
 
 
+def test_cli_default_132_and_width_override(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    sock = tmp_path / "herdr.sock"
+    with FakeHerdrServer(sock, area_width=260) as server:
+        state_dir = tmp_path / "state"
+        env = {
+            "HERDR_SOCKET_PATH": str(sock),
+            "HERDR_CENTER_STATE_DIR": str(state_dir),
+            "HERDR_CENTER_CONFIG": str(tmp_path / "missing.toml"),
+        }
+        store = StateStore(state_dir, session_key(str(sock)))
+
+        # Default width without config or flag is 132
+        assert cli_main(["--dry-run", "action", "toggle"], environ=env) == 0
+        assert "to 132" in capsys.readouterr().out
+
+        # --width overrides config width on toggle (including dry-run)
+        assert cli_main(["--dry-run", "action", "toggle", "--width", "104"], environ=env) == 0
+        assert "to 104" in capsys.readouterr().out
+
+        assert cli_main(["action", "toggle", "--width", "104"], environ=env) == 0
+        assert store.load().tabs["w1:t1"].target_width == 104
+        expected_outer, expected_inner = compute_split_ratios(260, 104)
+        root = server.state.tabs["w1:t1"].root
+        assert current_split_ratio(root, ()) == pytest.approx(expected_outer, abs=1e-4)
+        assert current_split_ratio(root, (False,)) == pytest.approx(expected_inner, abs=1e-4)
+
+        # --width on fit updates target_width and refits
+        assert cli_main(["action", "fit", "--width", "148"], environ=env) == 0
+        assert store.load().tabs["w1:t1"].target_width == 148
+        expected_outer, expected_inner = compute_split_ratios(260, 148)
+        root = server.state.tabs["w1:t1"].root
+        assert current_split_ratio(root, ()) == pytest.approx(expected_outer, abs=1e-4)
+        assert current_split_ratio(root, (False,)) == pytest.approx(expected_inner, abs=1e-4)
+
+        # reset without --width returns to configured default (132)
+        assert cli_main(["action", "reset"], environ=env) == 0
+        assert store.load().tabs["w1:t1"].target_width == 132
+
+        # Invalid --width values or unsupported actions exit with usage error (2)
+        for bad_argv in (
+            ["action", "toggle", "--width", "10"],
+            ["action", "toggle", "--width", "wide"],
+            ["action", "off", "--width", "100"],
+        ):
+            with pytest.raises(SystemExit) as exc_info:
+                cli_main(bad_argv, environ=env)
+            assert exc_info.value.code == 2
+
+
 def test_spacer_script_exits_cleanly_on_eof_and_sigterm() -> None:
     # EOF exit
     eof_res = subprocess.run(
