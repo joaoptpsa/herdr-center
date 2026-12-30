@@ -34,7 +34,7 @@ def test_focus_on_spacer_bounces_back_to_center_pane(tmp_path: Path) -> None:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         run_action("toggle", client, store, cfg, environ={})
         entry = store.load().tabs["w1:t1"]
@@ -78,7 +78,7 @@ def test_layout_updated_avoids_redundant_ratio_feedback_loop(tmp_path: Path) -> 
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         run_action("toggle", client, store, cfg, environ={})
         snap = server.state.layout_snapshot(server.state.tabs["w1:t1"])
@@ -96,7 +96,7 @@ def test_layout_updated_ignores_stale_two_pane_snapshot_on_centered_tab(tmp_path
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         run_action("toggle", client, store, cfg, environ={})
         entry = store.load().tabs["w1:t1"]
@@ -135,7 +135,7 @@ def test_layout_updated_ignores_stale_two_pane_snapshot_on_collapsed_tab(tmp_pat
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         run_action("toggle", client, store, cfg, environ={})
         entry = store.load().tabs["w1:t1"]
@@ -203,7 +203,7 @@ def test_layout_updated_skips_when_zoomed(tmp_path: Path) -> None:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         run_action("toggle", client, store, cfg, environ={})
         server.state.set_viewport_width(80)
@@ -220,7 +220,7 @@ def test_pane_created_auto_uncenters_on_user_split_but_ignores_spacers(tmp_path:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         run_action("toggle", client, store, cfg, environ={})
         entry = store.load().tabs["w1:t1"]
@@ -253,7 +253,7 @@ def test_pane_exited_and_closed_clean_up_spacers(tmp_path: Path) -> None:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         # Isolate pane from a 2-pane tab, then simulate center pane exiting
         p2 = server.state.split_pane("w1:p1", direction="right")
@@ -281,7 +281,7 @@ def test_manual_spacer_close_uncenters_and_opts_out(tmp_path: Path) -> None:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         run_action("toggle", client, store, cfg, environ={})
         entry = store.load().tabs["w1:t1"]
@@ -306,7 +306,7 @@ def test_default_true_auto_centers_and_respects_manual_opt_out(tmp_path: Path) -
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103, default=True)
+        cfg = Config(width=120, default=True)
 
         tab_id, pane_id = server.state.create_tab("w1", focus=True)
 
@@ -348,7 +348,7 @@ def test_concurrent_event_burst_is_serialized_cleanly(tmp_path: Path) -> None:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         run_action("toggle", client, store, cfg, environ={})
         entry = store.load().tabs["w1:t1"]

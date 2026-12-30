@@ -11,17 +11,17 @@ from herdr_center.config import Config, ConfigError, config_path, load_config
 
 def test_defaults_when_file_missing(tmp_path: Path) -> None:
     cfg = load_config(environ={}, path=tmp_path / "missing.toml")
-    assert cfg == Config(width=103, default=False, multi_pane_mode="isolate", step=10)
+    assert cfg == Config(width=120, default=False, multi_pane_mode="isolate", step=10)
 
 
 def test_load_from_toml(tmp_path: Path) -> None:
     toml_file = tmp_path / "config.toml"
     toml_file.write_text(
-        'width = 120\ndefault = true\nmulti_pane_mode = "lone_only"\nstep = 8\n',
+        'width = 140\ndefault = true\nmulti_pane_mode = "lone_only"\nstep = 8\n',
         encoding="utf-8",
     )
     cfg = load_config(environ={}, path=toml_file)
-    assert cfg == Config(width=120, default=True, multi_pane_mode="lone_only", step=8)
+    assert cfg == Config(width=140, default=True, multi_pane_mode="lone_only", step=8)
 
 
 def test_env_overrides_toml(tmp_path: Path) -> None:

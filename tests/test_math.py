@@ -21,11 +21,11 @@ from herdr_center.state import SplitRatioRecord
 @pytest.mark.parametrize(
     ("area_width", "target_width"),
     [
-        (240, 103),
+        (240, 120),
         (200, 100),
-        (160, 103),
+        (160, 120),
         (320, 120),
-        (130, 103),
+        (152, 120),
     ],
 )
 def test_compute_split_ratios_exact_centering(area_width: int, target_width: int) -> None:
@@ -43,16 +43,16 @@ def test_compute_split_ratios_exact_centering(area_width: int, target_width: int
 
 
 def test_compute_split_ratios_clamps_tight_viewports() -> None:
-    # W=120, T=103 -> raw outer=0.929 > 0.9, raw inner=0.076 < 0.1
-    outer, inner = compute_split_ratios(120, 103)
+    # W=140, T=120 -> raw outer=0.929 > 0.9, raw inner=0.077 < 0.1
+    outer, inner = compute_split_ratios(140, 120)
     assert outer == MAX_SPLIT_RATIO
     assert inner == MIN_SPLIT_RATIO
 
 
-@pytest.mark.parametrize("area_width", [103, 90, 20, 0, -5])
+@pytest.mark.parametrize("area_width", [120, 90, 20, 0, -5])
 def test_compute_split_ratios_narrow_or_non_positive(area_width: int) -> None:
-    assert should_collapse(area_width, 103) is True
-    outer, inner = compute_split_ratios(area_width, 103)
+    assert should_collapse(area_width, 120) is True
+    outer, inner = compute_split_ratios(area_width, 120)
     assert outer == MAX_SPLIT_RATIO
     assert inner == MIN_SPLIT_RATIO
 

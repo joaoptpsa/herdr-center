@@ -38,7 +38,7 @@ def test_single_pane_toggle_on_and_off(tmp_path: Path) -> None:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         on = run_action("toggle", client, store, cfg, environ={})
         assert on.changed is True
@@ -59,13 +59,13 @@ def test_single_pane_toggle_on_and_off(tmp_path: Path) -> None:
             entry.right_spacer_id,
         )
 
-        expected_outer, expected_inner = compute_split_ratios(240, 103)
+        expected_outer, expected_inner = compute_split_ratios(240, 120)
         assert current_split_ratio(tab.root, ()) == pytest.approx(expected_outer, abs=1e-4)
         assert current_split_ratio(tab.root, (False,)) == pytest.approx(expected_inner, abs=1e-4)
 
         snapshot = server.state.layout_snapshot(tab)
         rects = {p["pane_id"]: p["rect"] for p in snapshot["panes"]}
-        assert rects["w1:p1"]["width"] in (102, 103, 104)
+        assert rects["w1:p1"]["width"] in (119, 120, 121)
         assert (
             abs(rects[entry.left_spacer_id]["width"] - rects[entry.right_spacer_id]["width"]) <= 1
         )
@@ -119,7 +119,7 @@ def test_narrow_screen_collapses_and_expands_on_resize(tmp_path: Path) -> None:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=90) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         # Toggle ON while narrow: stays collapsed with no spacers
         run_action("toggle", client, store, cfg, environ={})
@@ -179,7 +179,7 @@ def test_multi_pane_isolate_and_exact_restore(
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103, multi_pane_mode="isolate")
+        cfg = Config(width=120, multi_pane_mode="isolate")
 
         p2 = server.state.split_pane("w1:p1", direction=direction, focus=not focus_first)
         client.request(
@@ -220,7 +220,7 @@ def test_multi_pane_restore_fallback_when_neighbor_closed(tmp_path: Path) -> Non
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103, multi_pane_mode="isolate")
+        cfg = Config(width=120, multi_pane_mode="isolate")
 
         p2 = server.state.split_pane("w1:p1", direction="right")
         p3 = server.state.split_pane(p2.pane_id, direction="down")
@@ -243,7 +243,7 @@ def test_multi_pane_restore_preserves_was_first_ratio_when_tree_path_changes(
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103, multi_pane_mode="isolate")
+        cfg = Config(width=120, multi_pane_mode="isolate")
 
         # Initial tree: split([], 0.3, first=p1, second=p2)
         p2 = server.state.split_pane("w1:p1", direction="right")
@@ -273,7 +273,7 @@ def test_multi_pane_restore_graceful_when_original_tab_closed(tmp_path: Path) ->
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103, multi_pane_mode="isolate")
+        cfg = Config(width=120, multi_pane_mode="isolate")
 
         p2 = server.state.split_pane("w1:p1", direction="right")
         client.request("pane.focus", {"pane_id": "w1:p1"})
@@ -294,7 +294,7 @@ def test_multi_pane_lone_only_skips(tmp_path: Path) -> None:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103, multi_pane_mode="lone_only")
+        cfg = Config(width=120, multi_pane_mode="lone_only")
 
         server.state.split_pane("w1:p1", direction="right")
         res = run_action("toggle", client, store, cfg, environ={})
@@ -307,7 +307,7 @@ def test_stale_state_recovery_cleans_orphaned_spacer(tmp_path: Path) -> None:
     sock = tmp_path / "herdr.sock"
     with FakeHerdrServer(sock, area_width=240) as server:
         client, store = _make_deps(server, tmp_path)
-        cfg = Config(width=103)
+        cfg = Config(width=120)
 
         # Create a second tab and leave a bogus stale state pointing at a dead center pane
         t2, orphan_spacer = server.state.create_tab("w1", focus=False)
@@ -318,7 +318,7 @@ def test_stale_state_recovery_cleans_orphaned_spacer(tmp_path: Path) -> None:
             center_pane_id="w1:p999",
             left_spacer_id=orphan_spacer,
             right_spacer_id="w1:p998",
-            target_width=103,
+            target_width=120,
         )
         with store.locked():
             store.save(SessionState(tabs={t2: stale_entry}))

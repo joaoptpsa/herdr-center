@@ -38,7 +38,7 @@ def test_state_round_trip(tmp_path: Path) -> None:
         center_pane_id="w1:p1",
         left_spacer_id="w1:p4",
         right_spacer_id="w1:p5",
-        target_width=103,
+        target_width=120,
         collapsed=False,
         isolation=origin,
     )
