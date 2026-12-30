@@ -1,0 +1,76 @@
+id = "joaoptpsa.center"
+name = "Herdr Center"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Center the active pane on wide screens"
+platforms = ["linux", "macos"]
+
+[[actions]]
+id = "toggle"
+title = "Center: Toggle"
+contexts = ["workspace"]
+command = ["python3", "center.py", "action", "toggle"]
+
+[[actions]]
+id = "off"
+title = "Center: Turn off"
+contexts = ["workspace"]
+command = ["python3", "center.py", "action", "off"]
+
+[[actions]]
+id = "fit"
+title = "Center: Refit width"
+contexts = ["workspace"]
+command = ["python3", "center.py", "action", "fit"]
+
+[[actions]]
+id = "wider"
+title = "Center: Wider"
+contexts = ["workspace"]
+command = ["python3", "center.py", "action", "wider"]
+
+[[actions]]
+id = "narrower"
+title = "Center: Narrower"
+contexts = ["workspace"]
+command = ["python3", "center.py", "action", "narrower"]
+
+[[actions]]
+id = "reset"
+title = "Center: Reset width"
+contexts = ["workspace"]
+command = ["python3", "center.py", "action", "reset"]
+
+[[panes]]
+id = "spacer"
+title = "Spacer"
+placement = "split"
+command = ["python3", "spacer.py"]
+
+[[events]]
+on = "layout.updated"
+command = ["python3", "center.py", "event", "layout.updated"]
+
+[[events]]
+on = "pane.focused"
+command = ["python3", "center.py", "event", "pane.focused"]
+
+[[events]]
+on = "pane.closed"
+command = ["python3", "center.py", "event", "pane.closed"]
+
+[[events]]
+on = "pane.exited"
+command = ["python3", "center.py", "event", "pane.exited"]
+
+[[events]]
+on = "pane.created"
+command = ["python3", "center.py", "event", "pane.created"]
+
+[[events]]
+on = "tab.created"
+command = ["python3", "center.py", "event", "tab.created"]
+
+[[events]]
+on = "tab.closed"
+command = ["python3", "center.py", "event", "tab.closed"]

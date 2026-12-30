@@ -1,0 +1,14 @@
+# Target width in columns for the centered pane.
+width = 103
+
+# Automatically center new tabs that start with a single pane.
+default = false
+
+# How to handle tabs that already have multiple panes:
+# - "isolate": move the active pane into a temporary centered tab and restore
+#   its original position and split ratios when centering turns off.
+# - "lone_only": only center tabs that contain a single pane.
+multi_pane_mode = "isolate"
+
+# Column step used by the wider and narrower actions.
+step = 10
